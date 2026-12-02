@@ -7,6 +7,7 @@ import { CATEGORIES } from './categories.js';
 import { AudioEngine, vibrate } from './audio.js';
 import { esc, categoryLabel, promptHtml, answersHtml, revealHtml } from './view.js';
 import { renderVote, VOTE_RULES_HTML } from './vote-view.js';
+import { createKlur } from './klur.js';
 import * as icon from './icons.js';
 
 const MIN_PLAYERS = 2;
@@ -25,11 +26,12 @@ const app = document.getElementById('app');
 const flashEl = document.getElementById('flash');
 
 let countries = [];
-let mode = null; // spelet som valts i lobbyn: 'bomb' eller 'vote', null = lobbyn
+let mode = null; // spelet som valts i lobbyn: 'bomb', 'vote' eller 'klur', null = lobbyn
 let game = null; // pågående match i Passa flaggan
 let vote = null; // pågående match i Hemlig omröstning
 let voteChoice = null; // alternativet som den som svarar har valt men inte låst
 let voteMenu = false;
+let klur = null; // Kluriga kartan, skapas första gången spelet öppnas
 let setupPlayers = loadPlayers();
 let setupCategories = loadCategories();
 let setupQuestions = loadQuestions();
@@ -187,6 +189,14 @@ function renderLobby() {
           <span class="game-title">Hemlig omröstning</span>
           <span class="game-desc">Alla svarar i smyg på samma fråga och satsar 1–3 poäng. Sedan visas allas svar.</span>
           <span class="game-tag">Lugnt och taktiskt</span>
+        </span>
+      </button>
+      <button type="button" class="game-card pick-game klur-lobby-card" data-mode="klur">
+        <span class="game-icon">${icon.map(76)}</span>
+        <span class="game-text">
+          <span class="game-title">Kluriga kartan</span>
+          <span class="game-desc">Kluringar, pussel och en Sverigekarta som har fått fnatt. För en spelare.</span>
+          <span class="game-tag">Klurigt och lite galet</span>
         </span>
       </button>
       ${soundToggle()}
@@ -436,8 +446,32 @@ function livesList(highlight = null) {
     </ul>`;
 }
 
+// Kluriga kartan ritar sig själv och sköter sina egna tryck. Här skapas den
+// och får låna ljudet, blinkningarna och konfettin.
+function klurGame() {
+  klur ??= createKlur({
+    app,
+    audio,
+    flash,
+    startConfetti,
+    soundToggle,
+    toggleSound,
+    keepAwake,
+    exit: () => {
+      mode = null;
+      render();
+      window.scrollTo(0, 0);
+    },
+  });
+  return klur;
+}
+
 function render() {
   reloadIfIdle();
+  if (mode === 'klur') {
+    klurGame().render();
+    return;
+  }
   if (game) renderGame();
   else if (vote) renderVoteGame();
   else if (mode) renderSetup();
@@ -493,6 +527,7 @@ app.addEventListener('input', (ev) => {
 });
 
 app.addEventListener('click', (ev) => {
+  if (mode === 'klur') return; // Kluriga kartan lyssnar själv
   const t = ev.target.closest('button');
   if (!t || t.disabled) return;
 
@@ -753,6 +788,10 @@ window.addEventListener('popstate', () => {
     history.pushState({ game: true }, '');
     if (game) game.pause();
     else voteMenu = true;
+  } else if (mode === 'klur') {
+    // Bakåt inne i Kluriga kartan går till dess meny, och därifrån till lobbyn.
+    if (klurGame().back()) history.pushState({ setup: true }, '');
+    else mode = null;
   } else if (mode) {
     mode = null;
   } else {
@@ -885,7 +924,7 @@ function watchForUpdates() {
 }
 
 function reloadIfIdle() {
-  if (updateReady && !game && !vote) location.reload();
+  if (updateReady && !game && !vote && !klur?.busy()) location.reload();
 }
 
 // ---------- Start ----------

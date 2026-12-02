@@ -52,6 +52,16 @@ export const ballot = (size = 96) =>
   </svg>`;
 
 // Stjärnan bakom "PANG!".
+// En hopvikt karta med ett frågetecken: Kluriga kartan.
+export const map = (size = 96) =>
+  `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 96 96" aria-hidden="true">
+    <path d="M10 24l25-9 26 9 25-9v57l-25 9-26-9-25 9z" fill="var(--paper)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M35 15v57M61 24v57" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="5 6"/>
+    <path d="M38 40a10 10 0 1 1 15 8.6c-3 1.8-5 3.6-5 7.4" fill="none" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M38 40a10 10 0 1 1 15 8.6c-3 1.8-5 3.6-5 7.4" fill="none" stroke="var(--coral)" stroke-width="5.5" stroke-linecap="round"/>
+    <circle cx="48" cy="69" r="5.5" fill="var(--coral)" stroke="var(--ink)" stroke-width="3"/>
+  </svg>`;
+
 export const burst = () =>
   `<svg class="burst" viewBox="0 0 320 210" aria-hidden="true">
     <path d="M160 8 L184 62 L244 22 L230 84 L310 80 L250 120 L300 178 L218 160 L206 204 L160 166 L114 204 L102 160 L20 178 L70 120 L10 80 L90 84 L76 22 L136 62 Z" fill="var(--sun)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>

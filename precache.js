@@ -1,8 +1,9 @@
 // Genererad av scripts/build.mjs, redigera inte för hand.
-self.PRECACHE_VERSION = '5f84dfcc966a';
+self.PRECACHE_VERSION = 'ef2f9dcd5040';
 self.PRECACHE_FILES = [
   "css/style.css",
   "data/countries.json",
+  "data/sverige.json",
   "flaggor/ad.svg",
   "flaggor/ae.svg",
   "flaggor/af.svg",
@@ -212,6 +213,11 @@ self.PRECACHE_FILES = [
   "js/categories.js",
   "js/game.js",
   "js/icons.js",
+  "js/klur-data.js",
+  "js/klur-map.js",
+  "js/klur-pussel.js",
+  "js/klur-puzzles.js",
+  "js/klur.js",
   "js/main.js",
   "js/order.js",
   "js/questions.js",

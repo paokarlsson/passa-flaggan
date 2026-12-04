@@ -1,19 +1,19 @@
 # Passa flaggan
 
 Partyspel om flaggor och länder för en mobil och ett helt sällskap. I lobbyn
-väljer man mellan tre spel:
+väljer man mellan två spel:
 
 - **Passa flaggan:** mobilen är en bomb med dold timer. Svara rätt och skicka
   mobilen till den vars namn dyker upp. Den som håller mobilen när det smäller
   förlorar ett liv. Sist kvar vinner.
 - **Hemlig omröstning:** lugnare. Mobilen går runt och alla svarar i hemlighet
   på samma fråga och satsar 1–3 poäng. Sedan visas allas svar samtidigt.
-- **Kluriga kartan:** kluringar för en spelare, med Sveriges landskap, älvar
-  och sjöar som spelbräde. Ordlekar, koder, mönster och kartor som har ställts
-  på huvudet, plus ett pussel av landskapen.
 
 Spelet är en installerbar webbapp utan konton eller server, och fungerar helt
 offline när det har öppnats en gång.
+
+Kluriga kartan, som tidigare var ett tredje spel här, är nu en egen app i
+[paokarlsson/svea](https://github.com/paokarlsson/svea).
 
 ## Regler (version 1)
 
@@ -47,54 +47,6 @@ offline när det har öppnats en gång.
   Svårigheten följer samma trappa från första till sista frågan (minst 10
   steg), skalad med snittet av spelarnas nivåer.
 - Flest poäng efter sista frågan vinner. Blir det lika delar man på segern.
-
-## Kluriga kartan
-
-Ett spel för en spelare, utan alias och nivåval. Allt handlar om de 25
-landskapen, 14 älvar och 9 sjöar, men ingen fråga är ett rent förhör. Man ska
-klura ut svaret.
-
-- **Resan norrut:** 15 stopp längs en slumpad väg genom grannlandskap från
-  Skåne till Lappland. Varje stopp är en kluring, och de blir svårare ju längre
-  norrut man kommer. Fel svar eller slut på tid kostar ett av tre liv. Rekordet
-  sparas på mobilen.
-- **Fritt spel:** välj en sorts kluring och spela åtta i rad med stigande
-  svårighet. Resultatet ger upp till tre stjärnor per sort. **Blandat kaos**
-  blandar alla sorter.
-- **Sverigepusslet:** dra landskapen på plats i Götaland, Svealand, Norrland
-  eller hela Sverige. Gränserna kan döljas, och i galet läge ligger bitarna
-  vridna och snurras med ett tryck. Bästa tiden sparas.
-
-Det finns 16 sorters kluringar:
-
-| Sort | Vad man gör |
-| --- | --- |
-| Kluringar | Ordvitsar och tankenötter om namnen |
-| Baklänges | Läs namnet från fel håll |
-| Vokaltjuven | Någon har stulit alla vokaler |
-| Bokstavssoppa | Reda ut ett omkastat namn |
-| Ordmatte | Lägg ihop ledtrådar till ett namn |
-| Gömda namn | Hitta namnet som gömmer sig i en mening |
-| Vad kommer sen? | Fortsätt mönstret |
-| Udda fågeln | Vilken hör inte hit, och varför? |
-| Flätan | Två namn har flätats ihop |
-| Hemlig kod | Knäck chiffret |
-| Bokstavsjakten | Räkna bokstäver utan att tappa bort sig |
-| Detektiven | Uteslut landskap med ledtrådar tills ett är kvar |
-| Skuggan | Känn igen formen, även när den är vriden |
-| Galna kartan | Kartan är spegelvänd eller upp och ner |
-| Felkartan | Någon har bytt plats på skyltarna |
-| Zoomen | Var är vi? Kartan är inzoomad |
-
-Tiden är påslagen från början (40–75 sekunder per kluring beroende på sort) och
-kan stängas av i menyn. På de svårare nivåerna skriver man svaret med
-bokstavsbrickor i stället för att välja bland alternativ, och ibland vänds
-uppgiften upp och ner eller börjar skaka.
-
-Alla kluringar byggs av data. Kartfrågorna, grannarna och bokstavslekarna
-räknas fram ur `data/sverige.json`, och testerna kontrollerar att varje sort
-på varje nivå har exakt ett rätt svar. Gåtorna, ordmatten och de gömda orden
-är skrivna för hand i `js/klur-data.js`.
 
 ### Kategorier
 
@@ -190,17 +142,10 @@ filer som sparas för offline-läge, med en version som ändras när innehållet
 - `js/main.js`: gränssnittet: lobbyn, startskärmen och Passa flaggan
 - `js/vote-view.js`: skärmarna i Hemlig omröstning
 - `js/view.js`: det båda spelen ritar med (frågor, svarsknappar, facit)
-- `js/klur.js`: skärmarna i Kluriga kartan (meny, resa, fritt spel)
-- `js/klur-puzzles.js`: bygger kluringarna och rättar svaren, utan DOM
-- `js/klur-data.js`: sorterna och de handskrivna kluringarna
-- `js/klur-map.js`: kartgeometri, träfftest och kartritning, utan DOM
-- `js/klur-pussel.js`: Sverigepusslet
 - `js/audio.js`: ljudmotorn (puls, effekter, smäll, keep-alive) och vibration
 - `js/tempo.js`: pulsens tempo och finter
 - `sw.js`: service worker för offline-läge
 - `data/kalla/lander.json`: källdatan, `data/kandhet.json`: kändhetsgrupperna
-- `data/sverige.json`: landskap, älvar och sjöar som förenklade former i
-  SWEREF 99 TM, där en enhet är en kilometer
 
 ## Publicering
 
@@ -210,8 +155,6 @@ GitHub Actions**.
 
 ## Kända begränsningar
 
-- Kluriga kartan är provspelad i en mobilstor webbläsare med mus, inte på en
-  riktig pekskärm. Pusslets drag-och-släpp är det som mest behöver provas där.
 - Vibration fungerar inte på iPhone (Safari saknar Vibration API).
 - På iPhone sätts `navigator.audioSession.type = "playback"` så att ljudet
   hörs trots ljudlöst läge. Det kräver iOS 16.4 eller senare.
@@ -228,6 +171,3 @@ GitHub Actions**.
   på vilket Suno-abonnemang låtarna gjordes med.
 - Landsdata: [mledoze/countries](https://github.com/mledoze/countries), ODbL.
   Befolkning från Världsbanken, kartor från Natural Earth (public domain).
-- Sverigekartan i Kluriga kartan: landskap, älvar och sjöar från
-  [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap-bidragsgivare,
-  ODbL. Rikets kontur från Natural Earth (public domain).

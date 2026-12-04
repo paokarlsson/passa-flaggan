@@ -2,10 +2,12 @@
 //
 // VERSION skrivs av `npm run build` och ändras när något innehåll ändras. Då
 // skiljer sig sw.js från förra versionen, och webbläsaren installerar den nya.
-const VERSION = 'ef2f9dcd5040';
+const VERSION = '5f84dfcc966a';
 importScripts(`precache.js?v=${VERSION}`);
 
-const CACHE = `passa-flaggan-${VERSION}`;
+// Andra appar på samma domän har egna cacher. Bara våra egna gamla rensas.
+const PREFIX = 'passa-flaggan-';
+const CACHE = `${PREFIX}${VERSION}`;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -22,7 +24,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

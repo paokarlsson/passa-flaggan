@@ -29,6 +29,7 @@ export function renderVote(v, ui) {
       <section class="screen question vote-answer cat-${q.category}">
         <header class="topbar">
           <span class="holder"><strong>${esc(p.alias)}</strong> svarar i hemlighet</span>
+          <button type="button" class="pause" aria-label="Paus">${icon.pause()}</button>
         </header>
         ${v.categories.length > 1 ? `<p class="cat-chip cat-${q.category}">${categoryLabel(q.category)}</p>` : ''}
         <div class="prompt">${promptHtml(q)}</div>
@@ -59,6 +60,7 @@ export function renderVote(v, ui) {
     const last = v.number >= v.total;
     html = `
       <section class="screen center vote-reveal">
+        ${menuButton()}
         ${chip}
         ${revealHtml(v.question.reveal)}
         <ul class="votes">

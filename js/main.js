@@ -30,6 +30,7 @@ let game = null; // pågående match i Passa flaggan
 let vote = null; // pågående match i Hemlig omröstning
 let voteChoice = null; // alternativet som den som svarar har valt men inte låst
 let voteMenu = false;
+let gameMenu = false; // menyn i Passa flaggan när det inte finns någon timer att pausa
 let setupPlayers = loadPlayers();
 let setupCategories = loadCategories();
 let setupQuestions = loadQuestions();
@@ -302,6 +303,7 @@ function renderGame() {
   if (g.phase === 'intro') {
     html = `
       <section class="screen center intro">
+        ${menuButton()}
         <p class="chip">Runda ${g.round + 1}</p>
         <div class="bomb-idle">${icon.bomb(150)}</div>
         <p class="sticker lead"><strong>${esc(holder.alias)}</strong> börjar</p>
@@ -312,6 +314,7 @@ function renderGame() {
   } else if (g.phase === 'handover') {
     html = `
       <section class="screen center handover">
+        ${menuButton()}
         <p class="chip">Skicka till</p>
         <p class="sticker giant">${esc(holder.alias)}</p>
         <button type="button" class="btn big ready">Jag är ${esc(holder.alias)}, visa frågan!</button>
@@ -353,6 +356,7 @@ function renderGame() {
         : `<button type="button" class="btn big next">${esc(chooser.alias)}, kör igen!</button>`;
     html = `
       <section class="screen center exploded">
+        ${menuButton()}
         <div class="boom">${icon.burst()}<span>PANG!</span></div>
         <div class="sticker loser">
           <p class="loser-name">${esc(loser.alias)}</p>
@@ -375,11 +379,11 @@ function renderGame() {
       </section>`;
   }
 
-  if (g.paused) {
+  if (g.paused || gameMenu) {
     html += `
       <div class="overlay">
         <div class="dialog">
-          <p class="sticker lead">Pausat</p>
+          <p class="sticker lead">${g.paused ? 'Pausat' : 'Meny'}</p>
           <button type="button" class="btn big resume">Fortsätt</button>
           ${soundToggle()}
           <button type="button" class="btn ghost quit">Avsluta match</button>
@@ -389,7 +393,7 @@ function renderGame() {
 
   if (g.phase === 'question' && g.current.type === 'frikort' && rendered?.current !== g.current) audio.card();
   app.innerHTML = html;
-  rendered = { screen: 'game', phase: g.phase, current: g.current, holder: g.holder, paused: !!g.paused };
+  rendered = { screen: 'game', phase: g.phase, current: g.current, holder: g.holder, paused: !!g.paused || gameMenu };
   if (g.phase === 'over') startConfetti(app.querySelector('.confetti'));
 }
 
@@ -407,6 +411,16 @@ function chooserHtml(chooser) {
           .join('')}
       </div>
     </section>`;
+}
+
+// Menyknappen i hörnet på skärmarna utan topprad.
+const menuButton = () =>
+  `<button type="button" class="pause corner" aria-label="Meny">${icon.pause()}</button>`;
+
+// Pausar under rundan. Mellan rundorna finns ingen timer, då öppnas bara menyn.
+function openGameMenu() {
+  if (game.phase === 'question' || game.phase === 'handover') game.pause();
+  else gameMenu = true;
 }
 
 function soundToggle() {
@@ -517,8 +531,13 @@ app.addEventListener('click', (ev) => {
   if (!game) {
     const row = t.closest('.player-row');
     if (t.classList.contains('back')) {
-      mode = null;
-      render();
+      // Samma väg som webbläsarens bakåt, så att historiken inte växer.
+      if (history.state?.setup) {
+        history.back();
+      } else {
+        mode = null;
+        render();
+      }
       return;
     } else if (t.classList.contains('count')) {
       setupQuestions = Number(t.dataset.count);
@@ -574,8 +593,9 @@ app.addEventListener('click', (ev) => {
     pickCategory(t.dataset.cat);
     return;
   } else if (t.classList.contains('pause')) {
-    g.pause();
+    openGameMenu();
   } else if (t.classList.contains('resume')) {
+    gameMenu = false;
     g.resume();
   } else if (t.classList.contains('quit')) {
     endMatch();
@@ -735,6 +755,7 @@ function endMatch() {
   vote = null;
   voteChoice = null;
   voteMenu = false;
+  gameMenu = false;
   freezing = false;
   document.body.classList.remove('frozen');
   render();
@@ -751,7 +772,7 @@ for (const type of ['touchend', 'click', 'keydown']) {
 window.addEventListener('popstate', () => {
   if (game || vote) {
     history.pushState({ game: true }, '');
-    if (game) game.pause();
+    if (game) openGameMenu();
     else voteMenu = true;
   } else if (mode) {
     mode = null;
@@ -813,7 +834,7 @@ function update(force = false) {
     rendered.phase !== g.phase ||
     rendered.current !== g.current ||
     rendered.holder !== g.holder ||
-    rendered.paused !== !!g.paused
+    rendered.paused !== (!!g.paused || gameMenu)
   ) {
     render();
   }

@@ -51,6 +51,16 @@ export const ballot = (size = 96) =>
     <path d="M22 62h52" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" opacity=".25"/>
   </svg>`;
 
+// En bunt frågekort för pluggläget.
+export const cards = (size = 96) =>
+  `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 96 96" aria-hidden="true">
+    <rect x="22" y="14" width="52" height="68" rx="8" fill="var(--sun)" stroke="var(--ink)" stroke-width="4" transform="rotate(-12 48 48)"/>
+    <rect x="22" y="14" width="52" height="68" rx="8" fill="var(--mint)" stroke="var(--ink)" stroke-width="4" transform="rotate(6 48 48)"/>
+    <rect x="22" y="14" width="52" height="68" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="4"/>
+    <path d="M40 40a8 8 0 1 1 12 6.9c-2.4 1.4-4 2.9-4 5.9" fill="none" stroke="var(--coral)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="48" cy="63" r="4" fill="var(--coral)"/>
+  </svg>`;
+
 // Stjärnan bakom "PANG!".
 export const burst = () =>
   `<svg class="burst" viewBox="0 0 320 210" aria-hidden="true">

@@ -69,7 +69,7 @@ export function windowPick(rng, sorted, difficulty, count, ok = () => true) {
 
 // Sorterar kandidater efter hur nära de ligger landet a: grannar först, sedan
 // grannars grannar, samma världsdel och sist resten.
-function byNearness(rng, a, candidates, byId) {
+export function byNearness(rng, a, candidates, byId) {
   const near = new Set(a.grannar);
   const near2 = new Set(a.grannar.flatMap((id) => byId.get(id)?.grannar ?? []));
   const score = (c) =>

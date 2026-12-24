@@ -1,4 +1,4 @@
-// Gränssnittet: lobbyn och båda spelen. Ritar skärmarna utifrån spelmotorernas
+// Gränssnittet: lobbyn, båda spelen och pluggläget. Ritar skärmarna utifrån spelmotorernas
 // fas och styr ljudet.
 import { Game, RULES } from './game.js';
 import { VoteGame, QUESTION_COUNTS, VOTE_RULES } from './vote.js';
@@ -7,6 +7,7 @@ import { CATEGORIES } from './categories.js';
 import { AudioEngine, vibrate } from './audio.js';
 import { esc, categoryLabel, promptHtml, answersHtml, revealHtml } from './view.js';
 import { renderVote, VOTE_RULES_HTML } from './vote-view.js';
+import { createStudy } from './study-view.js';
 import * as icon from './icons.js';
 
 const MIN_PLAYERS = 2;
@@ -25,7 +26,8 @@ const app = document.getElementById('app');
 const flashEl = document.getElementById('flash');
 
 let countries = [];
-let mode = null; // spelet som valts i lobbyn: 'bomb' eller 'vote', null = lobbyn
+let mode = null; // det som valts i lobbyn: 'bomb', 'vote' eller 'study', null = lobbyn
+let study = null; // pluggläget, skapas när länderna har laddats
 let game = null; // pågående match i Passa flaggan
 let vote = null; // pågående match i Hemlig omröstning
 let voteChoice = null; // alternativet som den som svarar har valt men inte låst
@@ -188,6 +190,14 @@ function renderLobby() {
           <span class="game-title">Hemlig omröstning</span>
           <span class="game-desc">Alla svarar i smyg på samma fråga och satsar 1–3 poäng. Sedan visas allas svar.</span>
           <span class="game-tag">Lugnt och taktiskt</span>
+        </span>
+      </button>
+      <button type="button" class="game-card pick-game study-game" data-mode="study">
+        <span class="game-icon">${icon.cards(76)}</span>
+        <span class="game-text">
+          <span class="game-title">Pluggläge</span>
+          <span class="game-desc">Lär dig flaggor, huvudstäder och länder med frågekort som kommer tillbaka lagom ofta.</span>
+          <span class="game-tag">${study.tag()}</span>
         </span>
       </button>
       ${soundToggle()}
@@ -454,14 +464,25 @@ function render() {
   reloadIfIdle();
   if (game) renderGame();
   else if (vote) renderVoteGame();
+  else if (mode === 'study') renderStudy();
   else if (mode) renderSetup();
   else renderLobby();
   // Bakgrundsfärgen följer skärmen (t.ex. korallröd vid smällen).
-  document.body.dataset.screen = game ? game.phase : vote ? `vote-${vote.phase}` : mode ? 'setup' : 'lobby';
-  // Menymusik i lobbyn, vinnarlåten när matchen är avgjord, annars ingen musik.
-  const over = game?.phase === 'over' || vote?.phase === 'over';
-  audio.setMusic(over ? 'vinnare' : game || vote ? null : 'meny');
+  const studying = !game && !vote && mode === 'study' ? study.screen() : null;
+  document.body.dataset.screen =
+    studying ?? (game ? game.phase : vote ? `vote-${vote.phase}` : mode ? 'setup' : 'lobby');
+  // Menymusik i lobbyn, vinnarlåten när matchen är avgjord eller allt är pluggat, annars ingen musik.
+  const over = game?.phase === 'over' || vote?.phase === 'over' || studying === 'study-done';
+  const quiet = game || vote || (studying && studying !== 'study-start');
+  audio.setMusic(over ? 'vinnare' : quiet ? null : 'meny');
   saveMatch();
+}
+
+function renderStudy() {
+  app.innerHTML = study.html();
+  const confetti = app.querySelector('.confetti');
+  if (confetti) startConfetti(confetti);
+  rendered = { screen: 'study' };
 }
 
 function renderVoteGame() {
@@ -538,6 +559,9 @@ app.addEventListener('click', (ev) => {
         mode = null;
         render();
       }
+      return;
+    } else if (mode === 'study') {
+      study.click(t);
       return;
     } else if (t.classList.contains('count')) {
       setupQuestions = Number(t.dataset.count);
@@ -768,12 +792,14 @@ for (const type of ['touchend', 'click', 'keydown']) {
 }
 
 // Bakåt-knappen/svepet ska inte avsluta matchen av misstag: pausa i stället.
-// Från startskärmen går bakåt till lobbyn.
+// Från startskärmen går bakåt till lobbyn, och från ett pluggkort till pluggets startskärm.
 window.addEventListener('popstate', () => {
   if (game || vote) {
     history.pushState({ game: true }, '');
     if (game) openGameMenu();
     else voteMenu = true;
+  } else if (mode === 'study' && study.back()) {
+    history.pushState({ setup: true }, '');
   } else if (mode) {
     mode = null;
   } else {
@@ -906,7 +932,7 @@ function watchForUpdates() {
 }
 
 function reloadIfIdle() {
-  if (updateReady && !game && !vote) location.reload();
+  if (updateReady && !game && !vote && mode !== 'study') location.reload();
 }
 
 // ---------- Start ----------
@@ -919,6 +945,7 @@ async function init() {
     app.innerHTML = '<p class="loading">Kunde inte ladda länderna. Ladda om sidan.</p>';
     return;
   }
+  study = createStudy({ countries, audio, flash, render });
   // Fortsätt en match som pågick när appen stängdes.
   game = loadMatch();
   vote = game ? null : loadVote();

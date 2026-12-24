@@ -100,7 +100,7 @@ const IDENTICAL = [
   ['td', 'ro'],
 ];
 
-function clashes(a, b) {
+export function clashes(a, b) {
   return IDENTICAL.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
 }
 

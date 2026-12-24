@@ -9,6 +9,8 @@ väljer man mellan två spel:
 - **Hemlig omröstning:** lugnare. Mobilen går runt och alla svarar i hemlighet
   på samma fråga och satsar 1–3 poäng. Sedan visas allas svar samtidigt.
 
+Den som vill öva själv har dessutom ett **Pluggläge** med frågekort.
+
 Spelet är en installerbar webbapp utan konton eller server, och fungerar helt
 offline när det har öppnats en gång.
 
@@ -94,6 +96,36 @@ Spelarens nivå styr antalet alternativ, och Barn får dessutom halva svårighet
 | Normal | 4 | hela trappan |
 | Nörd | 6 | hela trappan |
 
+## Pluggläge
+
+Frågekort med spaced repetition, med samma schema som Pluggkort i
+[Kluriga kartan](https://github.com/paokarlsson/kluriga-kartan). Man väljer hela
+världen eller en världsdel, och ett eller flera ämnen:
+
+| Ämne | Kort |
+|---|---|
+| Flaggor | Flagga → land och land → flagga |
+| Huvudstäder | Land → huvudstad och huvudstad → land |
+| Världsdelar | Land → världsdel (bara när man pluggar hela världen) |
+| Siluetter | Form → land |
+
+Samma länder är undantagna som i kategorierna ovan. Felsvaren är troliga:
+flaggor och former som liknar, eller länder och huvudstäder i närheten. Nya kort
+börjar med de mest kända länderna.
+
+Varje kort ligger i en låda (0–6):
+
+| Svar | Vad som händer |
+|---|---|
+| Fel | Låda 0, kortet kommer igen efter 3 andra kort |
+| Rätt i låda 0 | Låda 1, kortet kommer en gång till efter 4 andra kort |
+| Rätt i låda 1 eller mer | En låda upp, tillbaka om 1, 3, 7, 16 och sedan 35 dagar |
+
+Högst fem kort är under inlärning (låda 0–1) samtidigt. Ett kort räknas som
+kunnat från låda 2. Efter 20 kort blir det en paus. När inget är på tur kan man
+**Öva ändå**, och då flyttar ett rätt svar inte upp kortet. Allt sparas i
+webbläsaren (localStorage).
+
 ## Ljud
 
 Spelets ljud syntetiseras med Web Audio API, bara musiken är ljudfiler. Det är gjort för en
@@ -141,7 +173,9 @@ filer som sparas för offline-läge, med en version som ändras när innehållet
 - `js/order.js`: turordningen
 - `js/main.js`: gränssnittet: lobbyn, startskärmen och Passa flaggan
 - `js/vote-view.js`: skärmarna i Hemlig omröstning
-- `js/view.js`: det båda spelen ritar med (frågor, svarsknappar, facit)
+- `js/study.js`: pluggläget (korten, frågorna och schemat), utan DOM
+- `js/study-view.js`: skärmarna i pluggläget
+- `js/view.js`: det som spelen och pluggläget ritar med (frågor, svarsknappar, facit)
 - `js/audio.js`: ljudmotorn (puls, effekter, smäll, keep-alive) och vibration
 - `js/tempo.js`: pulsens tempo och finter
 - `sw.js`: service worker för offline-läge

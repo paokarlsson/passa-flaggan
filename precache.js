@@ -1,5 +1,5 @@
 // Genererad av scripts/build.mjs, redigera inte för hand.
-self.PRECACHE_VERSION = '7704197edd74';
+self.PRECACHE_VERSION = '48d491c82191';
 self.PRECACHE_FILES = [
   "css/style.css",
   "data/countries.json",
@@ -216,6 +216,8 @@ self.PRECACHE_FILES = [
   "js/order.js",
   "js/questions.js",
   "js/random.js",
+  "js/study-view.js",
+  "js/study.js",
   "js/tempo.js",
   "js/view.js",
   "js/vote-view.js",

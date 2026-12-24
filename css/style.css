@@ -1038,6 +1038,164 @@ p {
   box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18);
 }
 
+/* ---------- Pluggläget ---------- */
+
+body[data-screen='study-right'] {
+  background-color: var(--mint);
+}
+
+body[data-screen='study-wrong'] {
+  background-color: var(--coral);
+}
+
+body[data-screen='study-pause'] {
+  background-color: var(--lilac);
+}
+
+body[data-screen='study-done'] {
+  background-color: var(--sun);
+}
+
+.study-game {
+  background: var(--lilac);
+  transform: rotate(-1deg);
+}
+
+.study-regions {
+  max-width: none;
+}
+
+.region-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.region {
+  min-height: 44px;
+  padding: 4px 2px;
+  font-size: 0.92rem;
+}
+
+.region:first-child {
+  grid-column: 1 / -1;
+}
+
+.study-topics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px;
+}
+
+.study-topic {
+  font: inherit;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  grid-template-areas:
+    'check name'
+    'check bar'
+    'check info';
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.study-topic[aria-pressed='true'] {
+  background: var(--cat);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.study-topic:disabled {
+  opacity: 0.55;
+}
+
+.study-check {
+  grid-area: check;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.study-name {
+  grid-area: name;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.study-bar {
+  grid-area: bar;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.study-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+
+.study-info {
+  grid-area: info;
+  font-size: 0.9rem;
+}
+
+.study-card .prompt {
+  text-align: center;
+}
+
+/* Mindre bild när facit visas, så att allt får plats på en liten skärm. */
+.study-card.revealed .prompt {
+  gap: 10px;
+}
+
+.study-card.revealed .flag-sticker,
+.study-card.revealed .silhouette-sticker {
+  width: 130px;
+  animation: none;
+}
+
+.study-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.study-verdict {
+  font-family: var(--display);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.study-given {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.study-result .hint {
+  color: var(--ink);
+}
+
 /* ---------- Hemlig omröstning ---------- */
 
 body[data-screen='vote-handover'] {

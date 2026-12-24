@@ -1,4 +1,4 @@
-// Byggstenar som båda spelen ritar med: frågor, svarsknappar och facit.
+// Byggstenar som spelen och pluggläget ritar med: frågor, svarsknappar och facit.
 import { CATEGORIES } from './categories.js';
 import * as icon from './icons.js';
 
